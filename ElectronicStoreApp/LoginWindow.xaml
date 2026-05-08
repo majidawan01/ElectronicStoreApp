@@ -1,0 +1,484 @@
+﻿<Window x:Class="ElectronicStoreApp.LoginWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Electronic Store MS"
+        Height="620" Width="1050"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize">
+
+    <Window.Resources>
+
+        <Style x:Key="InputField" TargetType="TextBox">
+            <Setter Property="Background" Value="#0D0D20"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="CaretBrush" Value="#00FFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="border"
+                                Background="#0D0D20"
+                                CornerRadius="10"
+                                BorderBrush="#1E1E40"
+                                BorderThickness="1.5">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="16,13"
+                                          VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="border"
+                                        Property="BorderBrush" Value="#00FFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PasswordField" TargetType="PasswordBox">
+            <Setter Property="Background" Value="#0D0D20"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="PasswordBox">
+                        <Border Background="#0D0D20"
+                                CornerRadius="10"
+                                BorderBrush="#1E1E40"
+                                BorderThickness="1.5">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="16,13"
+                                          VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="RoleCombo" TargetType="ComboBox">
+            <Setter Property="Background" Value="#0D0D20"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="comboBorder"
+                                    Background="#0D0D20"
+                                    CornerRadius="10"
+                                    BorderBrush="#1E1E40"
+                                    BorderThickness="1.5">
+                                <Grid Margin="16,13,16,13">
+                                    <ContentPresenter
+                                        Content="{TemplateBinding SelectionBoxItem}"
+                                        IsHitTestVisible="False"
+                                        VerticalAlignment="Center"/>
+                                    <TextBlock Text="▼" Foreground="#00FFFF"
+                                               FontSize="10"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                            <ToggleButton
+                                IsChecked="{Binding IsDropDownOpen, Mode=TwoWay,
+                                RelativeSource={RelativeSource TemplatedParent}}"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                Focusable="False"/>
+                            <Popup IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True"
+                                   Focusable="False"
+                                   PopupAnimation="Slide">
+                                <Border Background="#0D0D20"
+                                        BorderBrush="#00FFFF"
+                                        BorderThickness="1"
+                                        CornerRadius="10"
+                                        MinWidth="{TemplateBinding ActualWidth}"
+                                        Margin="0,4,0,0">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#00FFFF"
+                                                          BlurRadius="20"
+                                                          ShadowDepth="0"
+                                                          Opacity="0.3"/>
+                                    </Border.Effect>
+                                    <ItemsPresenter/>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsDropDownOpen" Value="True">
+                                <Setter TargetName="comboBorder"
+                                        Property="BorderBrush" Value="#00FFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Foreground" Value="#FFFFFF"/>
+                        <Setter Property="Background" Value="#0D0D20"/>
+                        <Setter Property="Padding" Value="16,12"/>
+                        <Setter Property="FontSize" Value="13"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ComboBoxItem">
+                                    <Border x:Name="itemBorder"
+                                            Background="{TemplateBinding Background}"
+                                            Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsHighlighted" Value="True">
+                                            <Setter TargetName="itemBorder"
+                                                    Property="Background" Value="#1A1A3E"/>
+                                            <Setter Property="Foreground" Value="#00FFFF"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <Border CornerRadius="20" Background="#08080F"
+            MouseLeftButtonDown="Border_MouseLeftButtonDown">
+        <Border.Effect>
+            <DropShadowEffect Color="#00FFFF" BlurRadius="50"
+                              ShadowDepth="0" Opacity="0.12"/>
+        </Border.Effect>
+        <Border.BorderBrush>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#1A1A3E" Offset="0"/>
+                <GradientStop Color="#003344" Offset="0.5"/>
+                <GradientStop Color="#1A1A3E" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.BorderBrush>
+        <Border.BorderThickness>1</Border.BorderThickness>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="400"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- LEFT PANEL -->
+            <Border Grid.Column="0" CornerRadius="20,0,0,20">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#05050E" Offset="0"/>
+                        <GradientStop Color="#0A0A1E" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Border.BorderBrush>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                        <GradientStop Color="#003344" Offset="0"/>
+                        <GradientStop Color="#00FFFF" Offset="0.5"/>
+                        <GradientStop Color="#003344" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.BorderBrush>
+                <Border.BorderThickness>0,0,1,0</Border.BorderThickness>
+
+                <StackPanel VerticalAlignment="Center"
+                            HorizontalAlignment="Center" Margin="50,0">
+
+                    <!-- 3D Logo -->
+                    <Grid HorizontalAlignment="Center" Margin="0,0,0,35">
+                        <Border Width="130" Height="130" CornerRadius="65">
+                            <Border.Background>
+                                <RadialGradientBrush>
+                                    <GradientStop Color="#003333" Offset="0"/>
+                                    <GradientStop Color="Transparent" Offset="1"/>
+                                </RadialGradientBrush>
+                            </Border.Background>
+                            <Border.Effect>
+                                <DropShadowEffect Color="#00FFFF" BlurRadius="50"
+                                                  ShadowDepth="0" Opacity="1"/>
+                            </Border.Effect>
+                        </Border>
+                        <Border Width="100" Height="100" CornerRadius="50"
+                                BorderBrush="#00FFFF" BorderThickness="1"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center" Opacity="0.4"/>
+                        <Border Width="80" Height="80" CornerRadius="40"
+                                HorizontalAlignment="Center"
+                                VerticalAlignment="Center"
+                                BorderBrush="#00FFFF" BorderThickness="2">
+                            <Border.Background>
+                                <RadialGradientBrush>
+                                    <GradientStop Color="#004455" Offset="0"/>
+                                    <GradientStop Color="#001122" Offset="1"/>
+                                </RadialGradientBrush>
+                            </Border.Background>
+                            <Border.Effect>
+                                <DropShadowEffect Color="#00FFFF" BlurRadius="20"
+                                                  ShadowDepth="0" Opacity="0.8"/>
+                            </Border.Effect>
+                            <TextBlock Text="⚡" FontSize="34"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+
+                    <TextBlock Text="ELECTRONIC" FontSize="30"
+                               FontWeight="Black" Foreground="#00FFFF"
+                               HorizontalAlignment="Center">
+                        <TextBlock.Effect>
+                            <DropShadowEffect Color="#00FFFF" BlurRadius="15"
+                                              ShadowDepth="0" Opacity="0.6"/>
+                        </TextBlock.Effect>
+                    </TextBlock>
+                    <TextBlock Text="STORE MANAGEMENT SYSTEM"
+                               FontSize="11" FontWeight="SemiBold"
+                               Foreground="#445566"
+                               HorizontalAlignment="Center"
+                               Margin="0,6,0,0"/>
+
+                    <Border Height="1" Width="200" Margin="0,25,0,25"
+                            HorizontalAlignment="Center">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="Transparent" Offset="0"/>
+                                <GradientStop Color="#00FFFF" Offset="0.5"/>
+                                <GradientStop Color="Transparent" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                        <Border.Effect>
+                            <DropShadowEffect Color="#00FFFF" BlurRadius="6"
+                                              ShadowDepth="0" Opacity="1"/>
+                        </Border.Effect>
+                    </Border>
+
+                    <StackPanel Margin="0,0,0,35">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <Ellipse Width="7" Height="7" Fill="#00FFFF"
+                                     Margin="0,5,12,0">
+                                <Ellipse.Effect>
+                                    <DropShadowEffect Color="#00FFFF" BlurRadius="8"
+                                                      ShadowDepth="0"/>
+                                </Ellipse.Effect>
+                            </Ellipse>
+                            <TextBlock Text="Smart Inventory Management"
+                                       Foreground="#667799" FontSize="12"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <Ellipse Width="7" Height="7" Fill="#00FFFF"
+                                     Margin="0,5,12,0">
+                                <Ellipse.Effect>
+                                    <DropShadowEffect Color="#00FFFF" BlurRadius="8"
+                                                      ShadowDepth="0"/>
+                                </Ellipse.Effect>
+                            </Ellipse>
+                            <TextBlock Text="Real-time Sales Tracking"
+                                       Foreground="#667799" FontSize="12"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="7" Height="7" Fill="#00FFFF"
+                                     Margin="0,5,12,0">
+                                <Ellipse.Effect>
+                                    <DropShadowEffect Color="#00FFFF" BlurRadius="8"
+                                                      ShadowDepth="0"/>
+                                </Ellipse.Effect>
+                            </Ellipse>
+                            <TextBlock Text="Role-Based Access Control"
+                                       Foreground="#667799" FontSize="12"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Border CornerRadius="12" HorizontalAlignment="Center"
+                            Padding="24,12" Background="#0A0A1E"
+                            BorderBrush="#1A1A3E" BorderThickness="1">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#00FFFF" BlurRadius="15"
+                                              ShadowDepth="0" Opacity="0.2"/>
+                        </Border.Effect>
+                        <StackPanel>
+                            <TextBlock Text="SYSTEM OPERATOR" FontSize="9"
+                                       Foreground="#2A2A4A"
+                                       HorizontalAlignment="Center"/>
+                            <TextBlock Text="MAJID AWAN" FontSize="17"
+                                       FontWeight="Bold" Foreground="#00FFFF"
+                                       HorizontalAlignment="Center"
+                                       Margin="0,5,0,0">
+                                <TextBlock.Effect>
+                                    <DropShadowEffect Color="#00FFFF" BlurRadius="14"
+                                                      ShadowDepth="0" Opacity="0.8"/>
+                                </TextBlock.Effect>
+                            </TextBlock>
+                        </StackPanel>
+                    </Border>
+
+                </StackPanel>
+            </Border>
+
+            <!-- RIGHT PANEL -->
+            <Grid Grid.Column="1" Background="#08080F">
+
+                <!-- Window Controls -->
+                <!-- Window Controls -->
+                <StackPanel Orientation="Horizontal"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            Margin="0,16,16,0">
+                    <Button Click="btnMinimize_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="b" Background="Transparent"
+                        CornerRadius="6" Width="32" Height="32">
+                                    <TextBlock Text="—" Foreground="#555577"
+                               FontSize="14"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="b" Property="Background"
+                                Value="#1A1A2E"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                    <Button Click="btnMaximize_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="b" Background="Transparent"
+                        CornerRadius="6" Width="32" Height="32">
+                                    <TextBlock Text="🗖" Foreground="#555577"
+                               FontSize="13"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="b" Property="Background"
+                                Value="#1A1A2E"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                    <Button Click="btnClose_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="b" Background="Transparent"
+                        CornerRadius="6" Width="32" Height="32">
+                                    <TextBlock Text="✕" Foreground="#555577"
+                               FontSize="13"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="b" Property="Background"
+                                Value="#2A0000"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </StackPanel>
+
+                <!-- Login Form -->
+                <StackPanel VerticalAlignment="Center" Margin="70,0,70,0">
+
+                    <TextBlock Text="Welcome Back" FontSize="34"
+                               FontWeight="Bold" Foreground="#FFFFFF"
+                               Margin="0,0,0,8"/>
+                    <TextBlock Text="Sign in to access your dashboard"
+                               FontSize="13" Foreground="#333355"
+                               Margin="0,0,0,50"/>
+
+                    <TextBlock Text="USERNAME" FontSize="10"
+                               FontWeight="Bold" Foreground="#00FFFF"
+                               Margin="2,0,0,8"/>
+                    <TextBox x:Name="txtUsername"
+                             Style="{StaticResource InputField}"
+                             Margin="0,0,0,20"/>
+
+                    <TextBlock Text="PASSWORD" FontSize="10"
+                               FontWeight="Bold" Foreground="#00FFFF"
+                               Margin="2,0,0,8"/>
+                    <PasswordBox x:Name="txtPassword"
+                                 Style="{StaticResource PasswordField}"
+                                 Margin="0,0,0,20"/>
+
+                    <TextBlock Text="LOGIN AS" FontSize="10"
+                               FontWeight="Bold" Foreground="#00FFFF"
+                               Margin="2,0,0,8"/>
+                    <ComboBox x:Name="cmbRole"
+                              Style="{StaticResource RoleCombo}"
+                              Margin="0,0,0,40">
+                        <ComboBoxItem Content="SuperAdmin" IsSelected="True"/>
+                        <ComboBoxItem Content="Cashier"/>
+                        <ComboBoxItem Content="InventoryManager"/>
+                    </ComboBox>
+
+                    <Button x:Name="btnLogin" Height="54"
+                            Cursor="Hand" Click="btnLogin_Click">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border x:Name="loginBorder"
+                                        CornerRadius="12" Height="54">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0"
+                                                             EndPoint="1,0">
+                                            <GradientStop Color="#007777" Offset="0"/>
+                                            <GradientStop Color="#00FFFF" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#00FFFF"
+                                                          BlurRadius="30"
+                                                          ShadowDepth="0"
+                                                          Opacity="0.4"/>
+                                    </Border.Effect>
+                                    <TextBlock x:Name="loginText"
+                                               Text="SIGN IN"
+                                               FontSize="15"
+                                               FontWeight="Bold"
+                                               Foreground="#000000"
+                                               HorizontalAlignment="Center"
+                                               VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter TargetName="loginBorder"
+                                                Property="Opacity" Value="0.85"/>
+                                    </Trigger>
+                                    <Trigger Property="IsPressed" Value="True">
+                                        <Setter TargetName="loginBorder"
+                                                Property="Opacity" Value="0.7"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                    <Border x:Name="errorBorder" CornerRadius="10"
+                            Background="#150000" BorderBrush="#FF3333"
+                            BorderThickness="1" Padding="15,12"
+                            Margin="0,18,0,0" Visibility="Collapsed">
+                        <TextBlock x:Name="txtError" FontSize="12"
+                                   Foreground="#FF5555"
+                                   TextAlignment="Center"/>
+                    </Border>
+
+                </StackPanel>
+            </Grid>
+
+        </Grid>
+    </Border>
+</Window>

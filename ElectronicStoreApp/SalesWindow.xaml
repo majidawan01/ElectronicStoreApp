@@ -1,0 +1,735 @@
+﻿<Window x:Class="ElectronicStoreApp.SalesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sales / POS"
+        Height="750" Width="1300"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        WindowState="Maximized">
+
+    <Window.Resources>
+        <Style x:Key="InputField" TargetType="TextBox">
+            <Setter Property="Background" Value="#0D0D20"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="CaretBrush" Value="#00FFFF"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="border" Background="#0D0D20"
+                                CornerRadius="10" BorderBrush="#1E1E40"
+                                BorderThickness="1.5">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="14,11"
+                                          VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="border"
+                                        Property="BorderBrush" Value="#00FFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="POSCombo" TargetType="ComboBox">
+            <Setter Property="Background" Value="#0D0D20"/>
+            <Setter Property="Foreground" Value="#FFFFFF"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <Border x:Name="cb" Background="#0D0D20"
+                                    CornerRadius="10" BorderBrush="#1E1E40"
+                                    BorderThickness="1.5">
+                                <Grid Margin="14,11,14,11">
+                                    <ContentPresenter
+                                        Content="{TemplateBinding SelectionBoxItem}"
+                                        IsHitTestVisible="False"
+                                        VerticalAlignment="Center"/>
+                                    <TextBlock Text="▼" Foreground="#00FFFF"
+                                               FontSize="10"
+                                               HorizontalAlignment="Right"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                            <ToggleButton
+                                IsChecked="{Binding IsDropDownOpen, Mode=TwoWay,
+                                RelativeSource={RelativeSource TemplatedParent}}"
+                                Background="Transparent" BorderThickness="0"
+                                Focusable="False"/>
+                            <Popup IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   AllowsTransparency="True" Focusable="False">
+                                <Border Background="#0D0D20" BorderBrush="#00FFFF"
+                                        BorderThickness="1" CornerRadius="10"
+                                        MinWidth="{TemplateBinding ActualWidth}"
+                                        Margin="0,4,0,0">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#00FFFF" BlurRadius="20"
+                                                          ShadowDepth="0" Opacity="0.3"/>
+                                    </Border.Effect>
+                                    <ItemsPresenter/>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsDropDownOpen" Value="True">
+                                <Setter TargetName="cb" Property="BorderBrush"
+                                        Value="#00FFFF"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Foreground" Value="#FFFFFF"/>
+                        <Setter Property="Background" Value="#0D0D20"/>
+                        <Setter Property="Padding" Value="14,10"/>
+                        <Setter Property="FontSize" Value="13"/>
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ComboBoxItem">
+                                    <Border x:Name="ib"
+                                            Background="{TemplateBinding Background}"
+                                            Padding="{TemplateBinding Padding}">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsHighlighted" Value="True">
+                                            <Setter TargetName="ib"
+                                                    Property="Background" Value="#1A1A3E"/>
+                                            <Setter Property="Foreground" Value="#00FFFF"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="mainBorder" Background="#07070F" CornerRadius="0">
+        <Border.BorderBrush>
+            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#1A1A3E" Offset="0"/>
+                <GradientStop Color="#003344" Offset="1"/>
+            </LinearGradientBrush>
+        </Border.BorderBrush>
+        <Border.BorderThickness>1</Border.BorderThickness>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- TOP BAR -->
+            <Border Grid.Row="0" Background="#05050D"
+                    MouseLeftButtonDown="TopBar_MouseLeftButtonDown">
+                <Border.BorderBrush>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="Transparent" Offset="0"/>
+                        <GradientStop Color="#1A1A3E" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.BorderBrush>
+                <Border.BorderThickness>0,0,0,1</Border.BorderThickness>
+
+                <Grid Margin="28,0,20,0">
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Width="34" Height="34" CornerRadius="10"
+                                Background="#003344">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#00FFFF" BlurRadius="15"
+                                                  ShadowDepth="0" Opacity="0.6"/>
+                            </Border.Effect>
+                            <TextBlock Text="🧾" FontSize="17"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                        <TextBlock Text="Sales / POS Terminal"
+                                   FontSize="20" FontWeight="Bold"
+                                   Foreground="#FFFFFF" Margin="14,0,0,0"
+                                   VerticalAlignment="Center"/>
+                        <Border CornerRadius="6" Background="#003344"
+                                Padding="10,4" Margin="14,0,0,0"
+                                VerticalAlignment="Center">
+                            <TextBlock x:Name="txtDateTime" FontSize="11"
+                                       Foreground="#00FFFF"/>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center">
+                        <!-- Cashier Info -->
+                        <Border CornerRadius="8" Background="#0D0D20"
+                                BorderBrush="#1A1A3E" BorderThickness="1"
+                                Padding="12,6" Margin="0,0,16,0">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="👤" FontSize="13"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,8,0"/>
+                                <TextBlock x:Name="txtCashierName"
+                                           FontSize="12" Foreground="#AABBCC"
+                                           VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Button Width="80" Height="34" Cursor="Hand"
+                                Click="btnBack_Click">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="b" CornerRadius="8"
+                                            Background="#0D1A2E"
+                                            BorderBrush="#003344"
+                                            BorderThickness="1">
+                                        <TextBlock Text="← Back"
+                                                   Foreground="#00FFFF"
+                                                   FontSize="12"
+                                                   FontWeight="SemiBold"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="b"
+                                                    Property="Background" Value="#1A2A3E"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button Width="36" Height="36" Cursor="Hand"
+                                Click="btnMinimize_Click" Margin="8,0,0,0">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="b" CornerRadius="8"
+                                            Background="Transparent">
+                                        <TextBlock Text="—" Foreground="#445566"
+                                                   FontSize="14"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="b"
+                                                    Property="Background" Value="#1A1A2E"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+
+                        <Button Width="36" Height="36" Cursor="Hand"
+                                Click="btnClose_Click">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="b" CornerRadius="8"
+                                            Background="Transparent">
+                                        <TextBlock Text="✕" Foreground="#445566"
+                                                   FontSize="13"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="b"
+                                                    Property="Background" Value="#2A0000"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- MAIN CONTENT -->
+            <Grid Grid.Row="1" Margin="24,20,24,24">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="24"/>
+                    <ColumnDefinition Width="380"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- LEFT — PRODUCT SELECTION -->
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="16"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="16"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Section Title -->
+                    <StackPanel Grid.Row="0" Orientation="Horizontal">
+                        <Border Width="4" CornerRadius="2"
+                                Background="#00FFFF" Margin="0,0,12,0">
+                            <Border.Effect>
+                                <DropShadowEffect Color="#00FFFF" BlurRadius="8"
+                                                  ShadowDepth="0"/>
+                            </Border.Effect>
+                        </Border>
+                        <TextBlock Text="Select Product" FontSize="16"
+                                   FontWeight="Bold" Foreground="#FFFFFF"
+                                   VerticalAlignment="Center"/>
+                    </StackPanel>
+
+                    <!-- Product Selection Row -->
+                    <Border Grid.Row="2" CornerRadius="14"
+                            Background="#0A0A18"
+                            BorderBrush="#1A1A3E" BorderThickness="1"
+                            Padding="20,18">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="140"/>
+                                <ColumnDefinition Width="16"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Product Dropdown -->
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="PRODUCT" FontSize="10"
+                                           FontWeight="Bold" Foreground="#00FFFF"
+                                           Margin="0,0,0,8"/>
+                                <ComboBox x:Name="cmbProduct"
+                                          Style="{StaticResource POSCombo}"
+                                          SelectionChanged="cmbProduct_SelectionChanged"
+                                          DisplayMemberPath="ProductName"/>
+                            </StackPanel>
+
+                            <!-- Quantity -->
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="QUANTITY" FontSize="10"
+                                           FontWeight="Bold" Foreground="#00FFFF"
+                                           Margin="0,0,0,8"/>
+                                <TextBox x:Name="txtQuantity"
+                                         Style="{StaticResource InputField}"
+                                         Text="1"/>
+                            </StackPanel>
+
+                            <!-- Add to Cart Button -->
+                            <Button Grid.Column="4" Cursor="Hand"
+                                    Click="btnAddToCart_Click"
+                                    VerticalAlignment="Bottom">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="ab" CornerRadius="10"
+                                                Padding="20,12">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0"
+                                                                     EndPoint="1,0">
+                                                    <GradientStop Color="#007777" Offset="0"/>
+                                                    <GradientStop Color="#00FFFF" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <Border.Effect>
+                                                <DropShadowEffect Color="#00FFFF"
+                                                                  BlurRadius="15"
+                                                                  ShadowDepth="0"
+                                                                  Opacity="0.4"/>
+                                            </Border.Effect>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="+" FontSize="18"
+                                                           FontWeight="Bold"
+                                                           Foreground="#000000"
+                                                           VerticalAlignment="Center"
+                                                           Margin="0,0,8,0"/>
+                                                <TextBlock Text="Add to Cart"
+                                                           FontSize="13"
+                                                           FontWeight="Bold"
+                                                           Foreground="#000000"
+                                                           VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="ab"
+                                                        Property="Opacity" Value="0.85"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </Grid>
+                    </Border>
+
+                    <!-- Product Info Strip -->
+                    <Border Grid.Row="2" VerticalAlignment="Bottom"
+                            Margin="0,52,0,-16">
+                        <StackPanel Orientation="Horizontal" Margin="20,0,0,0">
+                            <Border CornerRadius="6" Background="#003344"
+                                    Padding="10,4" Margin="0,0,10,0">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Price: " FontSize="11"
+                                               Foreground="#667788"/>
+                                    <TextBlock x:Name="txtSelectedPrice"
+                                               Text="Rs. 0" FontSize="11"
+                                               Foreground="#00FFFF"
+                                               FontWeight="Bold"/>
+                                </StackPanel>
+                            </Border>
+                            <Border CornerRadius="6" Background="#003322"
+                                    Padding="10,4">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="Stock: " FontSize="11"
+                                               Foreground="#667788"/>
+                                    <TextBlock x:Name="txtSelectedStock"
+                                               Text="0" FontSize="11"
+                                               Foreground="#00FF88"
+                                               FontWeight="Bold"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Cart Title -->
+                    <StackPanel Grid.Row="4" VerticalAlignment="Top">
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <Border Width="4" CornerRadius="2"
+                                    Background="#00FF88" Margin="0,0,12,0">
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#00FF88" BlurRadius="8"
+                                                      ShadowDepth="0"/>
+                                </Border.Effect>
+                            </Border>
+                            <TextBlock Text="Cart Items" FontSize="16"
+                                       FontWeight="Bold" Foreground="#FFFFFF"
+                                       VerticalAlignment="Center"/>
+                            <Border x:Name="cartCountBadge" CornerRadius="10"
+                                    Background="#003322" Padding="8,3"
+                                    Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock x:Name="txtCartCount"
+                                           Text="0 items" FontSize="10"
+                                           Foreground="#00FF88"/>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Cart DataGrid -->
+                        <Border CornerRadius="14" Background="#0A0A18"
+                                BorderBrush="#1A1A3E" BorderThickness="1"
+                                Height="350">
+                            <DataGrid x:Name="dgCart"
+                                      AutoGenerateColumns="False"
+                                      CanUserAddRows="False"
+                                      IsReadOnly="True"
+                                      SelectionMode="Single"
+                                      Background="Transparent"
+                                      BorderThickness="0"
+                                      RowBackground="#0A0A18"
+                                      AlternatingRowBackground="#0D0D20"
+                                      Foreground="#CCDDEE"
+                                      GridLinesVisibility="Horizontal"
+                                      HorizontalGridLinesBrush="#1A1A2E"
+                                      ColumnHeaderHeight="42"
+                                      RowHeight="46"
+                                      FontSize="13">
+
+                                <DataGrid.ColumnHeaderStyle>
+                                    <Style TargetType="DataGridColumnHeader">
+                                        <Setter Property="Background" Value="#05050D"/>
+                                        <Setter Property="Foreground" Value="#00FFFF"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                        <Setter Property="FontSize" Value="11"/>
+                                        <Setter Property="Padding" Value="16,0"/>
+                                        <Setter Property="BorderBrush" Value="#1A1A3E"/>
+                                        <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                                    </Style>
+                                </DataGrid.ColumnHeaderStyle>
+
+                                <DataGrid.CellStyle>
+                                    <Style TargetType="DataGridCell">
+                                        <Setter Property="BorderThickness" Value="0"/>
+                                        <Setter Property="Template">
+                                            <Setter.Value>
+                                                <ControlTemplate TargetType="DataGridCell">
+                                                    <Border Background="{TemplateBinding Background}"
+                                                            Padding="16,0">
+                                                        <ContentPresenter VerticalAlignment="Center"/>
+                                                    </Border>
+                                                </ControlTemplate>
+                                            </Setter.Value>
+                                        </Setter>
+                                        <Style.Triggers>
+                                            <Trigger Property="IsSelected" Value="True">
+                                                <Setter Property="Background" Value="#0D1A2E"/>
+                                                <Setter Property="Foreground" Value="#00FFFF"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGrid.CellStyle>
+
+                                <DataGrid.RowStyle>
+                                    <Style TargetType="DataGridRow">
+                                        <Style.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="#0D1020"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGrid.RowStyle>
+
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Product" Width="*"
+                                                        Binding="{Binding ProductName}"/>
+                                    <DataGridTextColumn Header="Price" Width="120"
+                                                        Binding="{Binding UnitPrice,
+                                                        StringFormat=Rs. {0:N0}}"/>
+                                    <DataGridTextColumn Header="Qty" Width="80"
+                                                        Binding="{Binding Quantity}"/>
+                                    <DataGridTextColumn Header="Subtotal" Width="130"
+                                                        Binding="{Binding TotalPrice,
+                                                        StringFormat=Rs. {0:N0}}"/>
+                                    <DataGridTemplateColumn Header="Remove" Width="90">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Button Tag="{Binding ProductId}"
+                                                        Click="btnRemoveItem_Click"
+                                                        Cursor="Hand">
+                                                    <Button.Template>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="rb"
+                                                                    Background="#1A0000"
+                                                                    CornerRadius="6"
+                                                                    Padding="10,4"
+                                                                    BorderBrush="#FF4444"
+                                                                    BorderThickness="1"
+                                                                    HorizontalAlignment="Center">
+                                                                <TextBlock Text="✕ Remove"
+                                                                           Foreground="#FF4444"
+                                                                           FontSize="10"
+                                                                           FontWeight="SemiBold"/>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver"
+                                                                         Value="True">
+                                                                    <Setter TargetName="rb"
+                                                                            Property="Background"
+                                                                            Value="#2A0000"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Button.Template>
+                                                </Button>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <!-- RIGHT — BILLING PANEL -->
+                <Grid Grid.Column="2">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Bill Summary Card -->
+                    <Border Grid.Row="0" CornerRadius="16"
+                            Background="#0A0A18"
+                            BorderBrush="#1A1A3E" BorderThickness="1">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#00FFFF" BlurRadius="20"
+                                              ShadowDepth="0" Opacity="0.08"/>
+                        </Border.Effect>
+
+                        <StackPanel Margin="24,22,24,22">
+
+                            <!-- Title -->
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                                <Border Width="4" CornerRadius="2"
+                                        Background="#FFD700" Margin="0,0,12,0">
+                                    <Border.Effect>
+                                        <DropShadowEffect Color="#FFD700" BlurRadius="8"
+                                                          ShadowDepth="0"/>
+                                    </Border.Effect>
+                                </Border>
+                                <TextBlock Text="Bill Summary" FontSize="16"
+                                           FontWeight="Bold" Foreground="#FFFFFF"/>
+                            </StackPanel>
+
+                            <!-- Customer Name -->
+                            <TextBlock Text="CUSTOMER NAME" FontSize="10"
+                                       FontWeight="Bold" Foreground="#00FFFF"
+                                       Margin="0,0,0,8"/>
+                            <Border CornerRadius="10" Background="#0D0D20"
+                                    BorderBrush="#1E1E40" BorderThickness="1.5"
+                                    Margin="0,0,0,20">
+                                <TextBox x:Name="txtCustomerName"
+                                         Background="Transparent"
+                                         Foreground="#FFFFFF"
+                                         CaretBrush="#00FFFF"
+                                         BorderThickness="0"
+                                         FontSize="13" Padding="14,11"
+                                         Text="Walk-in Customer"/>
+                            </Border>
+
+                            <!-- Divider -->
+                            <Border Height="1" Margin="0,0,0,16">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="Transparent" Offset="0"/>
+                                        <GradientStop Color="#1A1A3E" Offset="0.5"/>
+                                        <GradientStop Color="Transparent" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                            </Border>
+
+                            <!-- Bill Details -->
+                            <Grid Margin="0,0,0,10">
+                                <TextBlock Text="Items in Cart" FontSize="12"
+                                           Foreground="#667788"/>
+                                <TextBlock x:Name="txtBillItems" Text="0"
+                                           FontSize="12" Foreground="#AABBCC"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,10">
+                                <TextBlock Text="Subtotal" FontSize="12"
+                                           Foreground="#667788"/>
+                                <TextBlock x:Name="txtSubtotal" Text="Rs. 0"
+                                           FontSize="12" Foreground="#AABBCC"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,16">
+                                <TextBlock Text="Discount" FontSize="12"
+                                           Foreground="#667788"/>
+                                <TextBlock Text="Rs. 0" FontSize="12"
+                                           Foreground="#AABBCC"
+                                           HorizontalAlignment="Right"/>
+                            </Grid>
+
+                            <!-- Total -->
+                            <Border CornerRadius="12" Padding="16,14"
+                                    Margin="0,0,0,20">
+                                <Border.Background>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                        <GradientStop Color="#001A2E" Offset="0"/>
+                                        <GradientStop Color="#003344" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.Background>
+                                <Border.BorderBrush>
+                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                        <GradientStop Color="#003344" Offset="0"/>
+                                        <GradientStop Color="#00FFFF" Offset="1"/>
+                                    </LinearGradientBrush>
+                                </Border.BorderBrush>
+                                <Border.BorderThickness>1</Border.BorderThickness>
+                                <Border.Effect>
+                                    <DropShadowEffect Color="#00FFFF" BlurRadius="15"
+                                                      ShadowDepth="0" Opacity="0.2"/>
+                                </Border.Effect>
+                                <Grid>
+                                    <TextBlock Text="TOTAL AMOUNT"
+                                               FontSize="12" FontWeight="Bold"
+                                               Foreground="#00FFFF"
+                                               VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="txtTotal" Text="Rs. 0"
+                                               FontSize="22" FontWeight="Bold"
+                                               Foreground="#00FFFF"
+                                               HorizontalAlignment="Right">
+                                        <TextBlock.Effect>
+                                            <DropShadowEffect Color="#00FFFF"
+                                                              BlurRadius="10"
+                                                              ShadowDepth="0"
+                                                              Opacity="0.6"/>
+                                        </TextBlock.Effect>
+                                    </TextBlock>
+                                </Grid>
+                            </Border>
+
+                            <!-- Generate Bill Button -->
+                            <Button Cursor="Hand" Height="52"
+                                    Click="btnGenerateBill_Click">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="gb" CornerRadius="12"
+                                                Height="52">
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0"
+                                                                     EndPoint="1,0">
+                                                    <GradientStop Color="#007777" Offset="0"/>
+                                                    <GradientStop Color="#00FFFF" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <Border.Effect>
+                                                <DropShadowEffect Color="#00FFFF"
+                                                                  BlurRadius="25"
+                                                                  ShadowDepth="0"
+                                                                  Opacity="0.5"/>
+                                            </Border.Effect>
+                                            <StackPanel Orientation="Horizontal"
+                                                        HorizontalAlignment="Center"
+                                                        VerticalAlignment="Center">
+                                                <TextBlock Text="🧾" FontSize="18"
+                                                           Margin="0,0,10,0"
+                                                           VerticalAlignment="Center"/>
+                                                <TextBlock Text="GENERATE BILL"
+                                                           FontSize="14"
+                                                           FontWeight="Bold"
+                                                           Foreground="#000000"
+                                                           VerticalAlignment="Center"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="gb"
+                                                        Property="Opacity" Value="0.85"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <!-- Clear Cart -->
+                            <Button Cursor="Hand" Height="40"
+                                    Margin="0,10,0,0"
+                                    Click="btnClearCart_Click">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="clr" CornerRadius="10"
+                                                Background="Transparent"
+                                                BorderBrush="#2A2A4A"
+                                                BorderThickness="1" Height="40">
+                                            <TextBlock Text="Clear Cart"
+                                                       FontSize="13"
+                                                       Foreground="#667788"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="clr"
+                                                        Property="Background" Value="#0D0D20"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

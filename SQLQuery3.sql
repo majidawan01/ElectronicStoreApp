@@ -1,0 +1,1 @@
+﻿SELECT UserId, Username, PasswordHash, Role FROM [dbo].[Users]
